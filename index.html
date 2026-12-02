@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1f24">
+<title>Ochii la drum</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ochii la drum">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jucăuș dar calm, pentru drum; telefonul vorbește, ecranul doar ajută
+   IDEA: plăcuța de înmatriculare românească pe asfalt, cu marcaj galben de drum
+   PICTURE: provocarea curentă desenată ca o plăcuță mare (bandă albastră RO + text)
+   COLOUR and TYPE: asfalt închis, alb de plăcuță, albastru UE, galben marcaj; Barlow Condensed + Barlow
+   LAYOUT: o coloană; sus plăcuța, dedesubt butoane uriașe, jos jucătorii ca butoane de punct */
+:root{color-scheme:dark;--bg:#1c1f24;--road:#262a31;--ink:#f3f1ea;--mute:#a9adb5;--y:#f5c400;--b:#0b4ea2;--plate:#fbfbf7;--pink:#ff5d73}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+h1{font:700 clamp(34px,7vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:6px 0 2px;text-wrap:balance}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:26px 0 10px}
+.lead{color:var(--mute);margin:0 0 6px}
+.lane{height:8px;margin:14px 0;background:repeating-linear-gradient(90deg,var(--y) 0 46px,transparent 46px 78px);border-radius:4px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;cursor:pointer;background:var(--road);padding:10px 16px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--road);border:2px solid #3a3f48}
+.chip[aria-pressed=true]{background:var(--y);color:#1c1f24;border-color:var(--y)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],select{min-height:48px;border-radius:12px;border:2px solid #3a3f48;background:#14161a;padding:8px 12px;font-size:17px;flex:1 1 160px}
+.pl{display:flex;gap:8px;align-items:center;background:var(--road);border-radius:12px;padding:6px 6px 6px 14px}
+.pl span{flex:1}.pl button{min-height:40px;background:#3a3f48}
+.go{width:100%;min-height:96px;font:700 40px/1 "Barlow Condensed",sans-serif;background:var(--y);color:#1c1f24;margin-top:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.go small{font:600 15px Barlow,sans-serif;opacity:.8}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.q{font:700 22px "Barlow Condensed",sans-serif;margin:18px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg .chip{min-height:60px;font-size:19px}
+.sum{color:var(--mute);margin:10px 0 0;text-align:center}
+.lnk{background:none;color:var(--mute);text-decoration:underline;width:100%;margin-top:2px}
+.warnbox{background:#3b1f24;border-radius:10px;padding:12px 14px;font-size:19px}
+#inst{margin-top:14px;text-align:center}.instb{width:100%;min-height:56px;background:var(--b);color:#fff}
+details{margin-top:22px;border-top:2px solid #3a3f48}
+summary{min-height:60px;display:flex;align-items:center;font:700 22px "Barlow Condensed",sans-serif;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:30px;color:var(--y)}details[open] summary::after{content:"–"}
+.note{color:var(--mute);font-size:14px}
+/* joc */
+#play{display:none}
+.cat{font:700 22px "Barlow Condensed",sans-serif;color:var(--y);display:flex;justify-content:space-between;gap:8px}
+.plate{display:flex;background:var(--plate);color:#111;border-radius:14px;border:4px solid #111;box-shadow:0 10px 0 #0005,inset 0 -6px 0 #0001;min-height:clamp(140px,30vw,200px);margin:10px 0 14px;overflow:hidden}
+.eu{background:var(--b);color:#fff;width:clamp(44px,9vw,64px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 0;font:700 clamp(18px,4vw,26px) "Barlow Condensed",sans-serif;flex:none}
+.eu svg{width:70%;margin-bottom:auto}
+.pt{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 14px;text-align:center;font:700 clamp(44px,13vw,96px)/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.pt.small{font-size:clamp(26px,6vw,40px);letter-spacing:0;line-height:1.1}
+.sw{width:clamp(80px,22vw,150px);height:clamp(80px,22vw,150px);border-radius:50%;border:4px solid #111}
+.txt{font-size:clamp(20px,4.6vw,26px);line-height:1.3;margin:0 0 8px;min-height:2.6em}
+.ans{background:#14161a;border-left:6px solid var(--y);border-radius:8px;padding:10px 14px;font-size:20px;display:none}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0}
+.big button{min-height:84px;font:700 26px "Barlow Condensed",sans-serif}
+.big .quiet{grid-column:1/-1;background:#3b1f24;color:#fff}.big .quiet[aria-pressed=true]{background:var(--pink);color:#111}
+.big .next{grid-column:1/-1;min-height:120px;font-size:38px;background:var(--y);color:#1c1f24}
+.bar{height:8px;background:#14161a;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--y);transition:width .25s linear}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.score button{min-height:92px;background:var(--b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.score .drv{background:#2d3138}.score .drv:disabled{opacity:.45;cursor:default}.score small{font-size:13px;opacity:.85}
+.score b{font:700 40px "Barlow Condensed",sans-serif}
+.score button.flash{animation:fl .5s}
+@keyframes fl{50%{transform:scale(1.06);background:var(--y);color:#111}}
+@media (prefers-reduced-motion:reduce){.score button.flash{animation:none}.bar i{transition:none}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tools button{flex:1 1 150px}
+.warn{background:#3b1f24;border-radius:10px;padding:10px 14px;display:none;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="setup">
+  <h1>Ochii la drum</h1>
+  <p class="lead">Telefonul citește provocările cu voce tare. Copiii se uită pe geam, nu pe ecran.</p>
+  <div class="lane"></div>
+  <p class="q">Cel mai mic copil are</p>
+  <div class="seg" id="ages">
+    <button class="chip" data-a="4">4–5 ani</button>
+    <button class="chip" data-a="6">6–7 ani</button>
+    <button class="chip" data-a="8">8+ ani</button>
+  </div>
+  <p class="note" id="ageNote"></p>
+  <button class="go" id="start">Pornim!<small>telefonul e la un pasager</small></button>
+  <p class="sum" id="sum"></p>
+  <button class="lnk" id="gSof">Sunt șoferul</button>
+  <p class="txt warnbox" id="gMsg" hidden>Dați telefonul unui pasager. Jocul se joacă doar de pasageri, iar șoferul răspunde la ghicitori cu vocea.</p>
+  <div class="warn" id="vwarn">Telefonul nu are o voce în limba română instalată, așa că textul va fi citit cu accent. Pe Android: Setări › Limbă › Text în vorbire › Google › instalează Română.</div>
+  <div id="inst" hidden><button class="instb" id="instB" hidden>Pune jocul pe ecranul telefonului</button><p class="note" id="instH"></p></div>
+
+  <details id="set">
+  <summary>Jucători și setări</summary>
+  <h2>Jucători</h2>
+  <form id="addF" class="row"><input type="text" id="pname" placeholder="Numele jucătorului" maxlength="16" autocomplete="off"><button type="submit">Adaugă</button></form>
+  <div id="plist" class="row" style="margin-top:10px"></div>
+
+  <h2>Șoferul</h2>
+  <div class="chips"><button class="chip" id="drv">Șoferul răspunde la ghicitori, doar cu vocea</button></div>
+  <p class="note">Șoferul nu caută mașini și nu atinge telefonul. Spune răspunsul cu voce tare, iar pasagerul apasă pe butonul „Șoferul”.</p>
+
+  <h2>Jocul</h2>
+  <div class="chips" id="modes">
+    <button class="chip" data-m="mix" aria-pressed="true">Provocări amestecate</button>
+    <button class="chip" data-m="alfa" aria-pressed="false">Alfabetul de pe drum · 6+</button>
+  </div>
+
+  <h2>Categorii</h2>
+  <div class="chips" id="cats"></div>
+
+  <h2>Vocea și timpul</h2>
+  <div class="row">
+    <label for="auto" style="flex:1 1 100%">Telefonul trece singur la următoarea provocare după:</label>
+    <select id="auto"><option value="0">Nu, apăs eu „Următoarea”</option><option value="30">30 de secunde</option><option value="60" selected>1 minut</option><option value="120">2 minute</option></select>
+    <select id="rate" aria-label="Viteza vocii"><option value="0.85">Voce rară</option><option value="1" selected>Voce normală</option><option value="1.15">Voce rapidă</option></select>
+    <button id="test" type="button">Testează vocea</button>
+  </div>
+  <p class="note">Dați volumul tare sau conectați telefonul la boxele mașinii prin Bluetooth. Jucătorii și setările se păstrează doar pe acest telefon.</p>
+  </details>
+</section>
+
+<section id="play" aria-live="polite">
+  <div class="cat"><span id="catN">Categorie</span><span id="ptsN"></span></div>
+  <div class="plate"><div class="eu"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#f5c400" id="stars"></g></svg>RO</div><div class="pt" id="plateT">–</div></div>
+  <p class="txt" id="txt"></p>
+  <div class="ans" id="ans"></div>
+  <div class="bar"><i id="barI"></i></div>
+  <div class="big">
+    <button class="next" id="next">Următoarea</button>
+    <button id="rep">Repetă</button>
+    <button id="showA">Răspunsul</button>
+    <button class="quiet" id="mute">Liniște</button>
+  </div>
+  <h2 style="margin-top:8px">Cine a găsit? Apasă pe nume</h2>
+  <div class="score" id="score"></div>
+  <div class="tools">
+    <button id="who">Cine conduce?</button>
+    <button id="undo">Anulează ultimul punct</button>
+    <button id="stop">Pauză / setări</button>
+  </div>
+</section>
+</div>
+
+<script>
+{
+// ---------- date ----------
+const JUD=[["AB","Alba"],["AR","Arad"],["AG","Argeș"],["BC","Bacău"],["BH","Bihor"],["BN","Bistrița-Năsăud",2],["BT","Botoșani",2],["BV","Brașov"],["BR","Brăila"],["BZ","Buzău"],["CS","Caraș-Severin",2],["CL","Călărași",2],["CJ","Cluj"],["CT","Constanța"],["CV","Covasna",2],["DB","Dâmbovița"],["DJ","Dolj"],["GL","Galați"],["GR","Giurgiu",2],["GJ","Gorj"],["HR","Harghita",2],["HD","Hunedoara"],["IL","Ialomița",2],["IS","Iași"],["IF","Ilfov"],["MM","Maramureș"],["MH","Mehedinți",2],["MS","Mureș"],["NT","Neamț"],["OT","Olt"],["PH","Prahova"],["SM","Satu Mare"],["SJ","Sălaj",2],["SB","Sibiu"],["SV","Suceava"],["TR","Teleorman",2],["TM","Timiș"],["TL","Tulcea",2],["VS","Vaslui",2],["VL","Vâlcea"],["VN","Vrancea",2],["B","București"]];
+const TARI=[["D","Germania",2],["A","Austria",2],["I","Italia",2],["F","Franța",3],["H","Ungaria",2],["BG","Bulgaria",2],["MD","Republica Moldova",2],["PL","Polonia",2],["CZ","Cehia",3],["SK","Slovacia",3],["NL","Olanda",3],["B","Belgia",3],["E","Spania",3],["P","Portugalia",4],["GB","Marea Britanie",4],["CH","Elveția",4],["UA","Ucraina",2],["SRB","Serbia",3],["TR","Turcia",3],["GR","Grecia",3],["DK","Danemarca",4],["S","Suedia",4],["N","Norvegia",5],["FIN","Finlanda",5],["LT","Lituania",4],["SLO","Slovenia",4],["HR","Croația",4],["L","Luxemburg",5],["IRL","Irlanda",5]];
+const CUL=[["albă","#f4f4f4",1],["neagră","#111",1],["gri","#8a8f98",1],["argintie","#c9ccd1",1],["roșie","#d7262e",1],["albastră","#1f5fd1",1],["verde","#2f9a46",2],["maro","#7a4a26",2],["galbenă","#f5c400",3],["portocalie","#f28a12",3],["mov","#7b3fb5",4],["aurie","#c8a24a",4],["roz","#ff7fb0",5]];
+const GHIC=[["Stau la colț de stradă, am trei ochi colorați și le spun mașinilor când să plece. Ce sunt?","Semaforul",4],["Iarna și vara port aceeași haină verde. Ce sunt?","Bradul",4],["Ce are patru roți și muște?","Mașina de gunoi",4],["Te urmez toată ziua, dar dispar noaptea. Ce sunt?","Umbra",4],["Ce are roți, dar nu merge singur, și îl împinge mama prin parc?","Căruciorul",4],["Face mu și ne dă lapte. Cine este?","Vaca",4],["Latră și păzește casa. Cine este?","Câinele",4],["Strălucește sus pe cer și ne încălzește ziua. Ce este?","Soarele",4],["E mare, are multe roți și duce marfă pe drum. Ce este?","Camionul",4],["Zbor fără aripi și plâng fără ochi. Ce sunt?","Norul",4],["Am dinți, dar nu mușc. Ce sunt?","Pieptenele",6],["Cu cât iei mai mult din mine, cu atât mă fac mai mare. Ce sunt?","Groapa",6],["Am gât, dar n-am cap, iar dopul îmi e pălărie. Ce sunt?","Sticla",6],["Am mâini, dar nu pot să bat din palme. Ce sunt?","Ceasul",6],["Cu cât mă usuc mai mult, cu atât sunt mai ud. Ce sunt?","Prosopul",6],["Am clape, dar nu deschid nicio ușă și cânt când mă atingi. Ce sunt?","Pianul",6],["Am gură, dar nu vorbesc, am pat, dar nu dorm. Ce sunt?","Râul",6],["Sunt plin de găuri, dar țin apa. Ce sunt?","Buretele",6],["Am cap și pajură, dar n-am corp. Ce sunt?","Moneda",6],["Am un ochi, dar nu văd nimic. Ce sunt?","Acul",6],["Ce se rupe imediat ce îi spui numele?","Liniștea",8],["Ce este al tău, dar ceilalți îl folosesc mai des decât tine?","Numele tău",8],["Ce cântărește mai mult: un kilogram de pene sau un kilogram de fier?","La fel, amândouă au un kilogram",8],["Câte luni din an au 28 de zile?","Toate",8],["Vine mereu, dar nu ajunge niciodată. Ce este?","Ziua de mâine",8],["Ce urcă, dar nu coboară niciodată?","Vârsta",8],["Cu cât e mai mare, cu atât se vede mai puțin. Ce este?","Întunericul",8],["Ce poți ține în mâna dreaptă, dar niciodată în mâna stângă?","Cotul stâng",8]];
+const BONUS=[["o vacă",1],["un cal",2],["un tractor",2],["o mașină de poliție",2],["o ambulanță",3],["o mașină de pompieri",4],["un camion cu remorcă",1],["o rulotă",3],["o motocicletă",2],["o mașină cu bicicletă pe ea",3],["un autobuz",1],["o benzinărie",1],["un pod",1],["o biserică",1],["un indicator de limită de viteză",1],["o barză sau un cuib de barză",4],["o mașină decapotabilă",4],["un câine",2],["un tren",3],["un semn cu numele unui oraș care începe cu litera C",2,6],["o mașină care tractează altă mașină",5,6],["o turbină eoliană",3]];
+const LIT="ABCDEFGHJKLMNPRSTUVXYZ".split("");
+const RARE="XYZWJ";
+const SP={A:"a",B:"be",C:"ce",D:"de",E:"e",F:"ef",G:"ge",H:"haș",I:"i",J:"je",K:"ca",L:"el",M:"em",N:"en",O:"o",P:"pe",Q:"chiu",R:"er",S:"es",T:"te",U:"u",V:"ve",W:"dublu ve",X:"ics",Y:"i grec",Z:"zet"};
+const spell=c=>c.split("").map(x=>SP[x]||x).join(", ");
+const r=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+const CATS={
+ culori:{n:"Culori",age:4,f(){const[c,h,p]=r(CUL);return{show:{sw:h},txt:`Primul care vede o mașină ${c}!`,say:`Culori. Primul care vede o mașină ${c}!`,pts:p}}},
+ numere:{n:"Numere",age:6,f(){const k=AGE()>=8?ri(0,7):r([0,1,2,4,6]);
+   if(k===0){const l=r(LIT),p=RARE.includes(l)?2:1;return{show:{t:l},txt:`Găsiți un număr de mașină care conține litera ${l}.`,say:`Numere de mașină. Găsiți un număr care conține litera ${SP[l]}.`,pts:p}}
+   if(k===1)return{show:{t:"7 7"},txt:"Găsiți un număr cu două cifre la fel, una lângă alta (de exemplu 77).",say:"Numere de mașină. Găsiți un număr cu două cifre la fel, una lângă alta. De exemplu, șaptezeci și șapte.",pts:1};
+   if(k===2)return{show:{t:"333"},txt:"Găsiți un număr cu trei cifre identice.",say:"Numere de mașină. Greu! Găsiți un număr cu trei cifre identice, de exemplu trei sute treizeci și trei.",pts:4};
+   if(k===3){const s=ri(4,15);return{show:{t:"Σ "+s},txt:`Găsiți un număr ale cărui cifre adunate fac ${s}.`,say:`Numere de mașină. Găsiți un număr ale cărui cifre, adunate, fac ${s}.`,pts:2}}
+   if(k===4){const d=ri(0,9);return{show:{t:"…"+d},txt:`Găsiți un număr de mașină în care cifrele se termină cu ${d}.`,say:`Numere de mașină. Găsiți un număr ale cărui cifre se termină cu ${d}.`,pts:1}}
+   if(k===5)return{show:{t:"ABC"},txt:"Uitați-vă la mașina din față: cine spune primul un cuvânt care conține literele ei, în ordine?",say:"Numere de mașină. Uitați-vă la prima mașină din față. Cine spune primul un cuvânt care conține literele ei, în ordine, câștigă.",pts:2};
+   if(k===6)return{show:{t:"1 2 3"},txt:"Găsiți un număr cu cifre în ordine: 12, 23, 45, 78...",say:"Numere de mașină. Găsiți un număr cu două cifre în ordine crescătoare, unul după altul. De exemplu doisprezece sau patruzeci și cinci.",pts:2};
+   return{show:{t:"ANA"},txt:"Găsiți un număr ale cărui litere sunt inițialele cuiva din mașină sau formează un cuvânt.",say:"Numere de mașină. Găsiți trei litere care sunt inițialele cuiva din mașină, sau care formează un cuvânt.",pts:3}}},
+ judete:{n:"Județe",age:6,f(){const[c,n,x]=r(JUD),p=x||1,k=ri(0,2);
+   if(k===0)return{show:{t:c},txt:`Găsiți o mașină din județul ${n} (${c}).`,say:`Județe. Găsiți o mașină din județul ${n}. Pe număr scrie ${spell(c)}.`+(p>1?" Este un județ mai rar, valorează dublu!":""),pts:p};
+   if(k===1)return{show:{t:c},txt:`Ce județ are codul ${c}?`,say:`Ghicitoare cu județe. Ce județ are codul ${spell(c)}?`,ans:n,pts:1};
+   return{show:{t:"?"},txt:`Care este codul județului ${n}?`,say:`Ghicitoare cu județe. Ce litere scrie pe numerele de mașină din județul ${n}?`,ans:`${c}`,sayAns:spell(c),pts:1}}},
+ tari:{n:"Țări",age:6,f(){const[c,n,p]=r(TARI),k=ri(0,1);
+   if(k===0)return{show:{t:c},txt:`Găsiți o mașină din ${n} (pe plăcuță scrie ${c}).`,say:`Țări. Găsiți o mașină din ${n}. Pe plăcuță, în banda albastră, scrie ${spell(c)}.`,pts:p};
+   return{show:{t:c},txt:`Ce țară are codul ${c}?`,say:`Ghicitoare cu țări. Ce țară are pe numărul de mașină codul ${spell(c)}?`,ans:n,pts:1}}},
+ ghicitori:{n:"Ghicitori",age:4,f(){const[q,a]=r(GHIC.filter(g=>g[2]<=AGE()));return{show:{t:"?",small:0},txt:q,say:`Ghicitoare. ${q}`,ans:a,pts:1}}},
+ bonus:{n:"Bonus",age:4,f(){const[b,p]=r(BONUS.filter(x=>(x[2]||4)<=AGE()));return{show:{t:"★"},txt:`Primul care vede ${b}!`,say:`Provocare bonus! Primul care vede ${b}!`,pts:p}}}
+};
+
+// ---------- stare ----------
+const $=id=>document.getElementById(id);
+let st={players:["Jucătorul 1","Jucătorul 2"],cats:Object.keys(CATS),mode:"mix",auto:"60",rate:"1",age:"4",driver:true};
+const AGE=()=>+st.age;
+const ALFA=()=>st.mode==="alfa"&&AGE()>=6;
+const DRV="Șoferul";
+const all=()=>st.players.concat(st.driver?[DRV]:[]);
+try{Object.assign(st,JSON.parse(localStorage.getItem("ochiPeDrum")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("ochiPeDrum",JSON.stringify(st))}catch(e){}};
+let muted=false,scores={},hist=[],cur=null,last={},timer=null,t0=0,dur=0,alfaI=0,wake=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- voce ----------
+let voice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^ro/i.test(v.lang))||null;$("vwarn").style.display=(vs.length&&!voice)?"block":"none"}
+const hasTTS="speechSynthesis" in window;
+if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t,cb){if(muted)return;if(!hasTTS){cb&&cb();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";if(voice)u.voice=voice;u.rate=+st.rate;if(cb){u.onend=cb;u.onerror=cb}speechSynthesis.speak(u)}
+let ac=null;function beep(f=880,d=.15){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+// ---------- setup ----------
+function renderSetup(){
+ $("plist").innerHTML=st.players.map((p,i)=>`<div class="pl"><span>${esc(p)}</span><button data-del="${i}" aria-label="Șterge ${esc(p)}">✕</button></div>`).join("")||'<p class="note">Adăugați cel puțin un jucător.</p>';
+ $("cats").innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="chip" data-c="${k}" aria-pressed="${st.cats.includes(k)}">${c.n}${c.age>AGE()?" · "+c.age+"+":""}</button>`).join("");
+ document.querySelectorAll("#ages .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===st.age));
+ $("ageNote").textContent=AGE()<6?"Pentru cei mici: culori, animale și lucruri de pe drum, ghicitori ușoare.":AGE()<8?"Ghicitorile grele și provocările cu sume de cifre sunt sărite.":"Toate provocările sunt active.";
+ $("drv").setAttribute("aria-pressed",!!st.driver);
+ $("sum").textContent=(st.players.length?"Jucători: "+st.players.join(", "):"Adăugați jucătorii în setări")+(st.driver?" · șoferul răspunde la ghicitori":"");
+ document.querySelectorAll("#modes .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));
+ $("auto").value=st.auto;$("rate").value=st.rate;
+}
+$("addF").addEventListener("submit",e=>{e.preventDefault();const v=$("pname").value.trim();if(v&&st.players.length<8&&!st.players.includes(v)){st.players.push(v);save();renderSetup()}$("pname").value=""});
+$("plist").addEventListener("click",e=>{const i=e.target.dataset.del;if(i!==undefined){st.players.splice(+i,1);save();renderSetup()}});
+$("cats").addEventListener("click",e=>{const k=e.target.dataset.c;if(!k)return;st.cats=st.cats.includes(k)?st.cats.filter(x=>x!==k):[...st.cats,k];if(!st.cats.length)st.cats=[k];save();renderSetup()});
+$("ages").addEventListener("click",e=>{if(e.target.dataset.a){st.age=e.target.dataset.a;save();renderSetup()}});
+$("drv").onclick=()=>{st.driver=!st.driver;save();renderSetup()};
+$("modes").addEventListener("click",e=>{if(e.target.dataset.m){st.mode=e.target.dataset.m;save();renderSetup()}});
+$("auto").onchange=e=>{st.auto=e.target.value;save()};
+$("rate").onchange=e=>{st.rate=e.target.value;save()};
+$("test").onclick=()=>say("Bună! Eu vă citesc provocările. Voi căutați pe geam!");
+
+// ---------- joc ----------
+function draw(){
+ const s=cur.show,pt=$("plateT");
+ $("catN").textContent=cur.cat;$("ptsN").textContent=cur.pts+(cur.pts===1?" punct":" puncte");
+ pt.className="pt"+((s.t&&s.t.length>4)?" small":"");
+ pt.innerHTML=s.sw?`<span class="sw" style="background:${s.sw}"></span>`:esc(s.t);
+ $("txt").textContent=cur.txt;$("ans").style.display="none";$("ans").textContent=cur.ans?"Răspuns: "+cur.ans:"";
+ renderScore();$("showA").disabled=!cur.ans;$("showA").style.opacity=cur.ans?1:.4;
+}
+function renderScore(){const dOk=cur&&cur.ans;$("score").innerHTML=st.players.map((p,i)=>`<button data-p="${i}"><span>${esc(p)}</span><b>${scores[p]||0}</b></button>`).join("")+(st.driver?`<button data-p="drv" class="drv" ${dOk?"":"disabled"}><span>Șoferul</span><b>${scores[DRV]||0}</b><small>${dOk?"a răspuns cu vocea":"doar la ghicitori"}</small></button>`:"")}
+function makeAlfa(){const l=LIT[alfaI%LIT.length];return{cat:"Alfabetul de pe drum",show:{t:l},txt:`Găsiți litera ${l} pe un număr de mașină sau pe un indicator. Apoi apăsați pe numele celui care a văzut-o.`,say:`Alfabetul. Căutați litera ${SP[l]}.`,pts:1}}
+function newChallenge(){
+ if(ALFA())return makeAlfa();
+ let k,c,tries=0,pool=st.cats.filter(x=>CATS[x].age<=AGE());if(!pool.length)pool=["culori","bonus","ghicitori"];
+ do{k=r(pool);c=CATS[k].f();tries++}while(tries<6&&(k===last.k||c.txt===last.txt));
+ last={k,txt:c.txt};c.cat=CATS[k].n;return c;
+}
+function startTimer(){
+ clearInterval(timer);$("barI").style.width="0";dur=+st.auto;if(!dur||ALFA())return;
+ t0=Date.now();timer=setInterval(()=>{const f=(Date.now()-t0)/1000/dur;$("barI").style.width=Math.min(100,f*100)+"%";
+  if(f>=1){clearInterval(timer);beep(520,.3);if(cur.ans){revealAns(()=>setTimeout(next,1200))}else say("Timpul a expirat.",()=>setTimeout(next,600))}},250);
+}
+function present(){draw();say(cur.say,startTimer)}
+function next(){cur=newChallenge();present()}
+function revealAns(cb){if(!cur.ans){cb&&cb();return}$("ans").style.display="block";say("Răspunsul este: "+(cur.sayAns||cur.ans)+".",cb)}
+async function lockScreen(){try{wake=await navigator.wakeLock.request("screen")}catch(e){}}
+
+$("gSof").onclick=()=>{$("gMsg").hidden=false;beep(330,.2)};
+$("start").onclick=()=>{
+ if(!st.players.length){$("set").open=true;$("pname").focus();return}
+ $("gMsg").hidden=true;
+ scores={};hist=[];alfaI=0;all().forEach(p=>scores[p]=0);
+ $("setup").style.display="none";$("play").style.display="block";renderScore();lockScreen();beep(660,.12);
+ say(`Pornim! Jucători: ${st.players.join(", ")}. Când vedeți ceva, spuneți calm „Văd!”, iar pasagerul care ține telefonul apasă pe numele vostru.`+(st.driver?" Șoferul se uită doar la drum și poate răspunde la ghicitori, cu vocea.":""),()=>setTimeout(next,500));
+ window.scrollTo(0,0);
+};
+$("next").onclick=()=>{clearInterval(timer);if(muted){muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște"}if(ALFA())alfaI++;next()};
+
+function setMute(m){muted=m;$("mute").setAttribute("aria-pressed",m);$("mute").textContent=m?"Continuă":"Liniște";if(m){clearInterval(timer);hasTTS&&speechSynthesis.cancel()}else if(cur)present()}
+$("mute").onclick=()=>setMute(!muted);
+$("rep").onclick=()=>{if(cur)say(cur.say)};
+$("showA").onclick=()=>revealAns();
+$("score").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-p]");if(!b||!cur)return;const p=b.dataset.p==="drv"?DRV:st.players[+b.dataset.p];if(p===DRV&&!cur.ans)return;
+ scores[p]+=cur.pts;hist.push([p,cur.pts]);renderScore();
+ const nb=$("score").querySelector(`[data-p="${b.dataset.p}"]`);nb.classList.add("flash");beep(990,.12);
+ const msg=`${cur.pts===1?"Un punct":cur.pts+" puncte"} pentru ${p===DRV?"șofer":p}! Are ${scores[p]}.`;
+ clearInterval(timer);
+ if(ALFA()){alfaI++;if(alfaI>=LIT.length){say(msg+" Ați terminat alfabetul! "+leader());return}say(msg,()=>setTimeout(next,400))}
+ else say(msg+(cur.ans?" Răspunsul era: "+(cur.sayAns||cur.ans)+".":""),()=>setTimeout(next,700));
+});
+function leader(){const s=all().sort((a,b)=>scores[b]-scores[a]);return s.map(p=>`${p}, ${scores[p]}`).join("; ")+". "+(s.length>1&&scores[s[0]]===scores[s[1]]?"Este egalitate în frunte!":`Conduce ${s[0]}!`)}
+$("who").onclick=()=>say("Scorul: "+leader());
+$("undo").onclick=()=>{const h=hist.pop();if(!h){say("Nu am ce anula.");return}scores[h[0]]-=h[1];renderScore();say(`Am anulat. ${h[0]} are ${scores[h[0]]}.`)};
+$("stop").onclick=()=>{clearInterval(timer);muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște";hasTTS&&speechSynthesis.cancel();say("Pauză. "+leader());$("play").style.display="none";$("setup").style.display="block";try{wake&&wake.release()}catch(e){}};
+
+// stele UE
+$("stars").innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return`<circle cx="${(20+13*Math.cos(a)).toFixed(1)}" cy="${(20+13*Math.sin(a)).toFixed(1)}" r="2"/>`}).join("");
+renderSetup();
+// instalare pe ecranul telefonului
+{const sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp=null;
+ if(!sa){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),and=/android/i.test(navigator.userAgent);
+  if(ios){$("inst").hidden=false;$("instH").textContent="Ca să-l ai ca aplicație: în Safari apasă Partajează, apoi „Adaugă pe ecranul principal”."}
+  else if(and){$("inst").hidden=false;$("instH").textContent="Ca să-l ai ca aplicație: în Chrome, meniul ⋮, apoi „Adaugă pe ecranul de pornire”."}
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").hidden=false;$("instB").hidden=false;$("instH").textContent="Se deschide ca o aplicație și merge și fără internet."});
+  $("instB").onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$("inst").hidden=true};}}
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
