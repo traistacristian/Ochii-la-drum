@@ -43,7 +43,7 @@ input[type=text],select{min-height:48px;border-radius:12px;border:2px solid #3a3
 .go small{font:600 15px Barlow,sans-serif;opacity:.8}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .q{font:700 22px "Barlow Condensed",sans-serif;margin:18px 0 8px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg .chip{min-height:60px;font-size:19px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.seg .chip{min-height:60px;font-size:19px}
 .sum{color:var(--mute);margin:10px 0 0;text-align:center}
 .lnk{background:none;color:var(--mute);text-decoration:underline;width:100%;margin-top:2px}
 .warnbox{background:#3b1f24;border-radius:10px;padding:12px 14px;font-size:19px}
@@ -89,9 +89,10 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
   <div class="lane"></div>
   <p class="q">Cel mai mic copil are</p>
   <div class="seg" id="ages">
-    <button class="chip" data-a="4">4–5 ani</button>
-    <button class="chip" data-a="6">6–7 ani</button>
-    <button class="chip" data-a="8">8+ ani</button>
+    <button class="chip" data-a="4">4–5<br>ani</button>
+    <button class="chip" data-a="6">6–7<br>ani</button>
+    <button class="chip" data-a="8">8–10<br>ani</button>
+    <button class="chip" data-a="11">11+<br>ani</button>
   </div>
   <p class="note" id="ageNote"></p>
   <button class="go" id="start">Pornim!<small>telefonul e la un pasager</small></button>
@@ -160,6 +161,9 @@ const JUD=[["AB","Alba"],["AR","Arad"],["AG","Argeș"],["BC","Bacău"],["BH","Bi
 const TARI=[["D","Germania",2],["A","Austria",2],["I","Italia",2],["F","Franța",3],["H","Ungaria",2],["BG","Bulgaria",2],["MD","Republica Moldova",2],["PL","Polonia",2],["CZ","Cehia",3],["SK","Slovacia",3],["NL","Olanda",3],["B","Belgia",3],["E","Spania",3],["P","Portugalia",4],["GB","Marea Britanie",4],["CH","Elveția",4],["UA","Ucraina",2],["SRB","Serbia",3],["TR","Turcia",3],["GR","Grecia",3],["DK","Danemarca",4],["S","Suedia",4],["N","Norvegia",5],["FIN","Finlanda",5],["LT","Lituania",4],["SLO","Slovenia",4],["HR","Croația",4],["L","Luxemburg",5],["IRL","Irlanda",5]];
 const CUL=[["albă","#f4f4f4",1],["neagră","#111",1],["gri","#8a8f98",1],["argintie","#c9ccd1",1],["roșie","#d7262e",1],["albastră","#1f5fd1",1],["verde","#2f9a46",2],["maro","#7a4a26",2],["galbenă","#f5c400",3],["portocalie","#f28a12",3],["mov","#7b3fb5",4],["aurie","#c8a24a",4],["roz","#ff7fb0",5]];
 const GHIC=[["Stau la colț de stradă, am trei ochi colorați și le spun mașinilor când să plece. Ce sunt?","Semaforul",4],["Iarna și vara port aceeași haină verde. Ce sunt?","Bradul",4],["Ce are patru roți și muște?","Mașina de gunoi",4],["Te urmez toată ziua, dar dispar noaptea. Ce sunt?","Umbra",4],["Ce are roți, dar nu merge singur, și îl împinge mama prin parc?","Căruciorul",4],["Face mu și ne dă lapte. Cine este?","Vaca",4],["Latră și păzește casa. Cine este?","Câinele",4],["Strălucește sus pe cer și ne încălzește ziua. Ce este?","Soarele",4],["E mare, are multe roți și duce marfă pe drum. Ce este?","Camionul",4],["Zbor fără aripi și plâng fără ochi. Ce sunt?","Norul",4],["Am dinți, dar nu mușc. Ce sunt?","Pieptenele",6],["Cu cât iei mai mult din mine, cu atât mă fac mai mare. Ce sunt?","Groapa",6],["Am gât, dar n-am cap, iar dopul îmi e pălărie. Ce sunt?","Sticla",6],["Am mâini, dar nu pot să bat din palme. Ce sunt?","Ceasul",6],["Cu cât mă usuc mai mult, cu atât sunt mai ud. Ce sunt?","Prosopul",6],["Am clape, dar nu deschid nicio ușă și cânt când mă atingi. Ce sunt?","Pianul",6],["Am gură, dar nu vorbesc, am pat, dar nu dorm. Ce sunt?","Râul",6],["Sunt plin de găuri, dar țin apa. Ce sunt?","Buretele",6],["Am cap și pajură, dar n-am corp. Ce sunt?","Moneda",6],["Am un ochi, dar nu văd nimic. Ce sunt?","Acul",6],["Ce se rupe imediat ce îi spui numele?","Liniștea",8],["Ce este al tău, dar ceilalți îl folosesc mai des decât tine?","Numele tău",8],["Ce cântărește mai mult: un kilogram de pene sau un kilogram de fier?","La fel, amândouă au un kilogram",8],["Câte luni din an au 28 de zile?","Toate",8],["Vine mereu, dar nu ajunge niciodată. Ce este?","Ziua de mâine",8],["Ce urcă, dar nu coboară niciodată?","Vârsta",8],["Cu cât e mai mare, cu atât se vede mai puțin. Ce este?","Întunericul",8],["Ce poți ține în mâna dreaptă, dar niciodată în mâna stângă?","Cotul stâng",8]];
+const CULT=[["Câte picioare are un păianjen?","Opt",6],["Care este capitala României?","București",6],["Ce culori are steagul României?","Albastru, galben și roșu",6],["Câte zile are o săptămână?","Șapte",6],["Care este cel mai mare animal de pe Pământ?","Balena albastră",6],["Din ce fac albinele mierea?","Din nectarul florilor",6],["Ce anotimp vine după iarnă?","Primăvara",6],["Câte luni are un an?","Douăsprezece",6],["Cum se numește puiul de oaie?","Mielul",6],["Ce culoare obții dacă amesteci galben cu albastru?","Verde",6],["Ce animal are o trompă lungă?","Elefantul",6],["În ce se transformă omida când crește?","În fluture",6],["La ce mare se află România?","La Marea Neagră",6],["Ce animal doarme aproape toată iarna?","Ursul",6],["Pe ce planetă trăim?","Pe Pământ",6],["Câte roți are o tricicletă?","Trei",6],["Cum se numește puiul de vacă?","Vițelul",6],["Ce folosim ca să vedem cât e ceasul?","Ceasul",6],["Care este cel mai lung fluviu care trece prin România?","Dunărea",8],["Cum se numește cel mai înalt vârf din România?","Vârful Moldoveanu",8],["Ce munți traversează România?","Munții Carpați",8],["Cine a scris „Amintiri din copilărie”?","Ion Creangă",8],["Cine a scris poezia „Luceafărul”?","Mihai Eminescu",8],["Câte continente are Pământul?","Șapte",8],["Care este cel mai mare ocean?","Oceanul Pacific",8],["Care este planeta cea mai apropiată de Soare?","Mercur",8],["Care este cea mai mare planetă din Sistemul Solar?","Jupiter",8],["Ce sărbătorim pe 1 Decembrie?","Ziua Națională a României",8],["La câte grade Celsius îngheață apa?","La zero grade",8],["Câte ore are o zi?","Douăzeci și patru",8],["Care este capitala Franței?","Parisul",8],["Care este capitala Italiei?","Roma",8],["Cum se numește delta din estul României?","Delta Dunării",8],["Câți ani are un secol?","O sută",8],["Ce organ pompează sângele în corp?","Inima",8],["Care este cel mai rapid animal de pe uscat?","Ghepardul",8],["Ce pasăre nu zboară, dar înoată foarte bine?","Pinguinul",8],["Cine a pictat „Mona Lisa”?","Leonardo da Vinci",8],["Cât fac 7 ori 8?","Cincizeci și șase",8],["Cum se numește satelitul natural al Pământului?","Luna",8],["Ce domnitor a unit în 1600 Țara Românească, Transilvania și Moldova?","Mihai Viteazul",8],["Din ce țară vine pizza?","Din Italia",8],["În ce an a avut loc Marea Unire?","În 1918",11],["Cine a fost primul om care a pășit pe Lună?","Neil Armstrong, în 1969",11],["Care este formula chimică a apei?","H doi O",11],["Cine a scris „Moara cu noroc”?","Ioan Slavici",11],["Ce compozitor român a scris „Rapsodiile române”?","George Enescu",11],["Ce sculptor român a creat „Coloana fără sfârșit”?","Constantin Brâncuși",11],["Care este cel mai înalt munte din lume?","Muntele Everest",11],["Care este cel mai lung fluviu din Europa?","Volga",11],["Câte grade are suma unghiurilor unui triunghi?","O sută optzeci",11],["Care este capitala Australiei?","Canberra",11],["Care este capitala Canadei?","Ottawa",11],["Ce român a zburat în spațiu în 1981?","Dumitru Prunariu",11],["Ce inventator român a brevetat stiloul cu rezervor?","Petrache Poenaru",11],["Ce domnitor al Moldovei a ctitorit Mănăstirea Putna?","Ștefan cel Mare",11],["Ce metal este lichid la temperatura camerei?","Mercurul",11],["Ce planetă este numită „planeta roșie”?","Marte",11],["Cât este rădăcina pătrată din 144?","Doisprezece",11],["În ce an a intrat România în Uniunea Europeană?","În 2007",11],["Ce oraș era numit „Micul Paris”?","București",11],["Care este cel mai mare deșert fierbinte din lume?","Sahara",11],["Ce om de știință a formulat teoria relativității?","Albert Einstein",11],["Care este cea mai mare țară din lume ca suprafață?","Rusia",11],["Cine a scris „Romeo și Julieta”?","William Shakespeare",11],["Care este cel mai mic număr prim?","Doi",11],["Ce limbă se vorbește în Brazilia?","Portugheza",11],["Ce inventator român a construit în 1910 un avion socotit precursorul avionului cu reacție?","Henri Coandă",11]];
+const BAND=()=>({4:4,6:6,8:6,11:8})[AGE()]||4;
+const inBand=x=>x<=AGE()&&x>=BAND();
 const BONUS=[["o vacă",1],["un cal",2],["un tractor",2],["o mașină de poliție",2],["o ambulanță",3],["o mașină de pompieri",4],["un camion cu remorcă",1],["o rulotă",3],["o motocicletă",2],["o mașină cu bicicletă pe ea",3],["un autobuz",1],["o benzinărie",1],["un pod",1],["o biserică",1],["un indicator de limită de viteză",1],["o barză sau un cuib de barză",4],["o mașină decapotabilă",4],["un câine",2],["un tren",3],["un semn cu numele unui oraș care începe cu litera C",2,6],["o mașină care tractează altă mașină",5,6],["o turbină eoliană",3]];
 const LIT="ABCDEFGHJKLMNPRSTUVXYZ".split("");
 const RARE="XYZWJ";
@@ -169,8 +173,8 @@ const r=a=>a[Math.floor(Math.random()*a.length)];
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 const CATS={
- culori:{n:"Culori",age:4,f(){const[c,h,p]=r(CUL);return{show:{sw:h},txt:`Primul care vede o mașină ${c}!`,say:`Culori. Primul care vede o mașină ${c}!`,pts:p}}},
- numere:{n:"Numere",age:6,f(){const k=AGE()>=8?ri(0,7):r([0,1,2,4,6]);
+ culori:{n:"Culori",age:4,max:7,f(){const[c,h,p]=r(CUL);return{show:{sw:h},txt:`Primul care vede o mașină ${c}!`,say:`Culori. Primul care vede o mașină ${c}!`,pts:p}}},
+ numere:{n:"Numere",age:6,max:7,f(){const k=r([0,1,2,4,6]);
    if(k===0){const l=r(LIT),p=RARE.includes(l)?2:1;return{show:{t:l},txt:`Găsiți un număr de mașină care conține litera ${l}.`,say:`Numere de mașină. Găsiți un număr care conține litera ${SP[l]}.`,pts:p}}
    if(k===1)return{show:{t:"7 7"},txt:"Găsiți un număr cu două cifre la fel, una lângă alta (de exemplu 77).",say:"Numere de mașină. Găsiți un număr cu două cifre la fel, una lângă alta. De exemplu, șaptezeci și șapte.",pts:1};
    if(k===2)return{show:{t:"333"},txt:"Găsiți un număr cu trei cifre identice.",say:"Numere de mașină. Greu! Găsiți un număr cu trei cifre identice, de exemplu trei sute treizeci și trei.",pts:4};
@@ -179,25 +183,28 @@ const CATS={
    if(k===5)return{show:{t:"ABC"},txt:"Uitați-vă la mașina din față: cine spune primul un cuvânt care conține literele ei, în ordine?",say:"Numere de mașină. Uitați-vă la prima mașină din față. Cine spune primul un cuvânt care conține literele ei, în ordine, câștigă.",pts:2};
    if(k===6)return{show:{t:"1 2 3"},txt:"Găsiți un număr cu cifre în ordine: 12, 23, 45, 78...",say:"Numere de mașină. Găsiți un număr cu două cifre în ordine crescătoare, unul după altul. De exemplu doisprezece sau patruzeci și cinci.",pts:2};
    return{show:{t:"ANA"},txt:"Găsiți un număr ale cărui litere sunt inițialele cuiva din mașină sau formează un cuvânt.",say:"Numere de mașină. Găsiți trei litere care sunt inițialele cuiva din mașină, sau care formează un cuvânt.",pts:3}}},
- judete:{n:"Județe",age:6,f(){const[c,n,x]=r(JUD),p=x||1,k=ri(0,2);
+ judete:{n:"Județe",age:6,max:7,f(){const[c,n,x]=r(JUD),p=x||1,k=AGE()>=8?ri(1,2):ri(0,2);
    if(k===0)return{show:{t:c},txt:`Găsiți o mașină din județul ${n} (${c}).`,say:`Județe. Găsiți o mașină din județul ${n}. Pe număr scrie ${spell(c)}.`+(p>1?" Este un județ mai rar, valorează dublu!":""),pts:p};
    if(k===1)return{show:{t:c},txt:`Ce județ are codul ${c}?`,say:`Ghicitoare cu județe. Ce județ are codul ${spell(c)}?`,ans:n,pts:1};
    return{show:{t:"?"},txt:`Care este codul județului ${n}?`,say:`Ghicitoare cu județe. Ce litere scrie pe numerele de mașină din județul ${n}?`,ans:`${c}`,sayAns:spell(c),pts:1}}},
- tari:{n:"Țări",age:6,f(){const[c,n,p]=r(TARI),k=ri(0,1);
+ tari:{n:"Țări",age:6,max:7,f(){const[c,n,p]=r(TARI),k=AGE()>=8?1:ri(0,1);
    if(k===0)return{show:{t:c},txt:`Găsiți o mașină din ${n} (pe plăcuță scrie ${c}).`,say:`Țări. Găsiți o mașină din ${n}. Pe plăcuță, în banda albastră, scrie ${spell(c)}.`,pts:p};
    return{show:{t:c},txt:`Ce țară are codul ${c}?`,say:`Ghicitoare cu țări. Ce țară are pe numărul de mașină codul ${spell(c)}?`,ans:n,pts:1}}},
- ghicitori:{n:"Ghicitori",age:4,f(){const[q,a]=r(GHIC.filter(g=>g[2]<=AGE()));return{show:{t:"?",small:0},txt:q,say:`Ghicitoare. ${q}`,ans:a,pts:1}}},
- bonus:{n:"Bonus",age:4,f(){const[b,p]=r(BONUS.filter(x=>(x[2]||4)<=AGE()));return{show:{t:"★"},txt:`Primul care vede ${b}!`,say:`Provocare bonus! Primul care vede ${b}!`,pts:p}}}
+ ghicitori:{n:"Ghicitori",age:4,f(){const[q,a]=r(GHIC.filter(g=>inBand(g[2])));return{show:{t:"?",small:0},txt:q,say:`Ghicitoare. ${q}`,ans:a,pts:1}}},
+ cultura:{n:"Cultură generală",age:6,f(){if(AGE()>=8&&Math.random()<.2){const z=Math.random()<.5?CATS.judete.f():CATS.tari.f();z.say=z.say.replace(/^Ghicitoare cu (județe|țări)\. /,"Cultură generală. ");return z}const[q,a]=r(CULT.filter(g=>inBand(g[2])));return{show:{t:"?"},txt:q,say:`Cultură generală. ${q}`,ans:a,pts:AGE()>=11?2:1}}},
+ bonus:{n:"Bonus",age:4,max:7,f(){const[b,p]=r(BONUS.filter(x=>(x[2]||4)<=AGE()));return{show:{t:"★"},txt:`Primul care vede ${b}!`,say:`Provocare bonus! Primul care vede ${b}!`,pts:p}}}
 };
 
 // ---------- stare ----------
 const $=id=>document.getElementById(id);
 let st={players:["Jucătorul 1","Jucătorul 2"],cats:Object.keys(CATS),mode:"mix",auto:"60",rate:"1",age:"4",driver:true};
 const AGE=()=>+st.age;
-const ALFA=()=>st.mode==="alfa"&&AGE()>=6;
+const ALFA=()=>st.mode==="alfa"&&AGE()>=6&&AGE()<8;
+const OK=c=>c.age<=AGE()&&AGE()<=(c.max||99);
 const DRV="Șoferul";
 const all=()=>st.players.concat(st.driver?[DRV]:[]);
 try{Object.assign(st,JSON.parse(localStorage.getItem("ochiPeDrum")||"{}"))}catch(e){}
+if(!st.cats.includes("cultura")&&!st.v2){st.cats.push("cultura");st.v2=1}
 const save=()=>{try{localStorage.setItem("ochiPeDrum",JSON.stringify(st))}catch(e){}};
 let muted=false,scores={},hist=[],cur=null,last={},timer=null,t0=0,dur=0,alfaI=0,wake=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -207,15 +214,18 @@ let voice=null;
 function pickVoice(){const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^ro/i.test(v.lang))||null;$("vwarn").style.display=(vs.length&&!voice)?"block":"none"}
 const hasTTS="speechSynthesis" in window;
 if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(t,cb){if(muted)return;if(!hasTTS){cb&&cb();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";if(voice)u.voice=voice;u.rate=+st.rate;if(cb){u.onend=cb;u.onerror=cb}speechSynthesis.speak(u)}
+let sayId=0;
+const later=(f,ms)=>{const id=sayId;setTimeout(()=>{if(id===sayId)f()},ms)};
+function say(t,cb){const id=++sayId;if(muted)return;const done=()=>{if(id===sayId&&cb)cb()};if(!hasTTS){done();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";if(voice)u.voice=voice;u.rate=+st.rate;u.onend=done;u.onerror=done;speechSynthesis.speak(u)}
 let ac=null;function beep(f=880,d=.15){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 // ---------- setup ----------
 function renderSetup(){
  $("plist").innerHTML=st.players.map((p,i)=>`<div class="pl"><span>${esc(p)}</span><button data-del="${i}" aria-label="Șterge ${esc(p)}">✕</button></div>`).join("")||'<p class="note">Adăugați cel puțin un jucător.</p>';
- $("cats").innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="chip" data-c="${k}" aria-pressed="${st.cats.includes(k)}">${c.n}${c.age>AGE()?" · "+c.age+"+":""}</button>`).join("");
+ $("cats").innerHTML=Object.entries(CATS).filter(([k,c])=>OK(c)).map(([k,c])=>`<button class="chip" data-c="${k}" aria-pressed="${st.cats.includes(k)}">${c.n}</button>`).join("");
+ $("modes").style.display=AGE()>=6&&AGE()<8?"":"none";
  document.querySelectorAll("#ages .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===st.age));
- $("ageNote").textContent=AGE()<6?"Pentru cei mici: culori, animale și lucruri de pe drum, ghicitori ușoare.":AGE()<8?"Ghicitorile grele și provocările cu sume de cifre sunt sărite.":"Toate provocările sunt active.";
+ $("ageNote").textContent=({4:"Culori, animale și lucruri de pe drum, plus ghicitori ușoare.",6:"Culori, numere de mașină, județe, țări, ghicitori și primele întrebări de cultură generală.",8:"Fără culori și fără căutat pe geam: doar ghicitori și întrebări de cultură generală.",11:"Ghicitori grele și cultură generală pentru cei mari: istorie, știință, geografie, literatură."})[AGE()]||"";
  $("drv").setAttribute("aria-pressed",!!st.driver);
  $("sum").textContent=(st.players.length?"Jucători: "+st.players.join(", "):"Adăugați jucătorii în setări")+(st.driver?" · șoferul răspunde la ghicitori":"");
  document.querySelectorAll("#modes .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));
@@ -244,14 +254,14 @@ function renderScore(){const dOk=cur&&cur.ans;$("score").innerHTML=st.players.ma
 function makeAlfa(){const l=LIT[alfaI%LIT.length];return{cat:"Alfabetul de pe drum",show:{t:l},txt:`Găsiți litera ${l} pe un număr de mașină sau pe un indicator. Apoi apăsați pe numele celui care a văzut-o.`,say:`Alfabetul. Căutați litera ${SP[l]}.`,pts:1}}
 function newChallenge(){
  if(ALFA())return makeAlfa();
- let k,c,tries=0,pool=st.cats.filter(x=>CATS[x].age<=AGE());if(!pool.length)pool=["culori","bonus","ghicitori"];
+ let k,c,tries=0,pool=st.cats.filter(x=>CATS[x]&&OK(CATS[x]));if(!pool.length)pool=Object.keys(CATS).filter(x=>OK(CATS[x]));
  do{k=r(pool);c=CATS[k].f();tries++}while(tries<6&&(k===last.k||c.txt===last.txt));
  last={k,txt:c.txt};c.cat=CATS[k].n;return c;
 }
 function startTimer(){
  clearInterval(timer);$("barI").style.width="0";dur=+st.auto;if(!dur||ALFA())return;
  t0=Date.now();timer=setInterval(()=>{const f=(Date.now()-t0)/1000/dur;$("barI").style.width=Math.min(100,f*100)+"%";
-  if(f>=1){clearInterval(timer);beep(520,.3);if(cur.ans){revealAns(()=>setTimeout(next,1200))}else say("Timpul a expirat.",()=>setTimeout(next,600))}},250);
+  if(f>=1){clearInterval(timer);beep(520,.3);if(cur.ans){revealAns(()=>later(next,1200))}else say("Timpul a expirat.",()=>later(next,600))}},250);
 }
 function present(){draw();say(cur.say,startTimer)}
 function next(){cur=newChallenge();present()}
@@ -264,12 +274,12 @@ $("start").onclick=()=>{
  $("gMsg").hidden=true;
  scores={};hist=[];alfaI=0;all().forEach(p=>scores[p]=0);
  $("setup").style.display="none";$("play").style.display="block";renderScore();lockScreen();beep(660,.12);
- say(`Pornim! Jucători: ${st.players.join(", ")}. Când vedeți ceva, spuneți calm „Văd!”, iar pasagerul care ține telefonul apasă pe numele vostru.`+(st.driver?" Șoferul se uită doar la drum și poate răspunde la ghicitori, cu vocea.":""),()=>setTimeout(next,500));
+ say(`Pornim! Jucători: ${st.players.join(", ")}. Când vedeți ceva, spuneți calm „Văd!”, iar pasagerul care ține telefonul apasă pe numele vostru.`+(st.driver?" Șoferul se uită doar la drum și poate răspunde la ghicitori, cu vocea.":"")+" Prima provocare. "+(cur=newChallenge(),draw(),cur.say),startTimer);
  window.scrollTo(0,0);
 };
 $("next").onclick=()=>{clearInterval(timer);if(muted){muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște"}if(ALFA())alfaI++;next()};
 
-function setMute(m){muted=m;$("mute").setAttribute("aria-pressed",m);$("mute").textContent=m?"Continuă":"Liniște";if(m){clearInterval(timer);hasTTS&&speechSynthesis.cancel()}else if(cur)present()}
+function setMute(m){muted=m;$("mute").setAttribute("aria-pressed",m);$("mute").textContent=m?"Continuă":"Liniște";if(m){clearInterval(timer);sayId++;hasTTS&&speechSynthesis.cancel()}else if(cur)present()}
 $("mute").onclick=()=>setMute(!muted);
 $("rep").onclick=()=>{if(cur)say(cur.say)};
 $("showA").onclick=()=>revealAns();
@@ -279,8 +289,8 @@ $("score").addEventListener("click",e=>{
  const nb=$("score").querySelector(`[data-p="${b.dataset.p}"]`);nb.classList.add("flash");beep(990,.12);
  const msg=`${cur.pts===1?"Un punct":cur.pts+" puncte"} pentru ${p===DRV?"șofer":p}! Are ${scores[p]}.`;
  clearInterval(timer);
- if(ALFA()){alfaI++;if(alfaI>=LIT.length){say(msg+" Ați terminat alfabetul! "+leader());return}say(msg,()=>setTimeout(next,400))}
- else say(msg+(cur.ans?" Răspunsul era: "+(cur.sayAns||cur.ans)+".":""),()=>setTimeout(next,700));
+ if(ALFA()){alfaI++;if(alfaI>=LIT.length){say(msg+" Ați terminat alfabetul! "+leader());return}say(msg,()=>later(next,400))}
+ else say(msg+(cur.ans?" Răspunsul era: "+(cur.sayAns||cur.ans)+".":""),()=>later(next,700));
 });
 function leader(){const s=all().sort((a,b)=>scores[b]-scores[a]);return s.map(p=>`${p}, ${scores[p]}`).join("; ")+". "+(s.length>1&&scores[s[0]]===scores[s[1]]?"Este egalitate în frunte!":`Conduce ${s[0]}!`)}
 $("who").onclick=()=>say("Scorul: "+leader());
