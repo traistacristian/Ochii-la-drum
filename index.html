@@ -43,6 +43,7 @@ input[type=text],select{min-height:48px;border-radius:12px;border:2px solid #3a3
 .go small{font:600 15px Barlow,sans-serif;opacity:.8}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .q{font:700 22px "Barlow Condensed",sans-serif;margin:18px 0 8px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seg small{font-size:14px;font-weight:600;opacity:.8}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.seg .chip{min-height:60px;font-size:19px}
 .sum{color:var(--mute);margin:10px 0 0;text-align:center}
 .lnk{background:none;color:var(--mute);text-decoration:underline;width:100%;margin-top:2px}
@@ -95,7 +96,12 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
     <button class="chip" data-a="11">11+<br>ani</button>
   </div>
   <p class="note" id="ageNote"></p>
-  <button class="go" id="start">Pornim!<small>telefonul e la un pasager</small></button>
+  <p class="q">Cine ține telefonul?</p>
+  <div class="seg two" id="smode">
+    <button class="chip" data-s="1">Un pasager<br><small>cu puncte</small></button>
+    <button class="chip" data-s="0">Nimeni<br><small>fără puncte</small></button>
+  </div>
+  <button class="go" id="start">Pornim!<small id="startSub">telefonul e la un pasager</small></button>
   <p class="sum" id="sum"></p>
   <button class="lnk" id="gSof">Sunt șoferul</button>
   <p class="txt warnbox" id="gMsg" hidden>Dați telefonul unui pasager. Jocul se joacă doar de pasageri, iar șoferul răspunde la ghicitori cu vocea.</p>
@@ -144,11 +150,11 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
     <button id="showA">Răspunsul</button>
     <button class="quiet" id="mute">Liniște</button>
   </div>
-  <h2 style="margin-top:8px">Cine a găsit? Apasă pe nume</h2>
+  <h2 style="margin-top:8px" id="scoreH">Cine a găsit? Apasă pe nume</h2>
   <div class="score" id="score"></div>
   <div class="tools">
-    <button id="who">Cine conduce?</button>
-    <button id="undo">Anulează ultimul punct</button>
+    <button id="who" class="sc">Cine conduce?</button>
+    <button id="undo" class="sc">Anulează ultimul punct</button>
     <button id="stop">Pauză / setări</button>
   </div>
 </section>
@@ -197,9 +203,9 @@ const CATS={
 
 // ---------- stare ----------
 const $=id=>document.getElementById(id);
-let st={players:["Jucătorul 1","Jucătorul 2"],cats:Object.keys(CATS),mode:"mix",auto:"60",rate:"1",age:"4",driver:true};
+let st={players:["Jucătorul 1","Jucătorul 2"],cats:Object.keys(CATS),mode:"mix",auto:"60",rate:"1",age:"4",driver:true,score:true};
 const AGE=()=>+st.age;
-const ALFA=()=>st.mode==="alfa"&&AGE()>=6&&AGE()<8;
+const ALFA=()=>st.mode==="alfa"&&AGE()>=6&&AGE()<8&&st.score;
 const OK=c=>c.age<=AGE()&&AGE()<=(c.max||99);
 const DRV="Șoferul";
 const all=()=>st.players.concat(st.driver?[DRV]:[]);
@@ -227,6 +233,8 @@ function renderSetup(){
  document.querySelectorAll("#ages .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===st.age));
  $("ageNote").textContent=({4:"Culori, animale și lucruri de pe drum, plus ghicitori ușoare.",6:"Culori, numere de mașină, județe, țări, ghicitori și primele întrebări de cultură generală.",8:"Fără culori și fără căutat pe geam: doar ghicitori și întrebări de cultură generală.",11:"Ghicitori grele și cultură generală pentru cei mari: istorie, știință, geografie, literatură."})[AGE()]||"";
  $("drv").setAttribute("aria-pressed",!!st.driver);
+ document.querySelectorAll("#smode .chip").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.s==="1")===!!st.score));
+ $("startSub").textContent=st.score?"telefonul e la un pasager":"telefonul stă deoparte, nimeni nu-l atinge";
  $("sum").textContent=(st.players.length?"Jucători: "+st.players.join(", "):"Adăugați jucătorii în setări")+(st.driver?" · șoferul răspunde la ghicitori":"");
  document.querySelectorAll("#modes .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));
  $("auto").value=st.auto;$("rate").value=st.rate;
@@ -235,6 +243,7 @@ $("addF").addEventListener("submit",e=>{e.preventDefault();const v=$("pname").va
 $("plist").addEventListener("click",e=>{const i=e.target.dataset.del;if(i!==undefined){st.players.splice(+i,1);save();renderSetup()}});
 $("cats").addEventListener("click",e=>{const k=e.target.dataset.c;if(!k)return;st.cats=st.cats.includes(k)?st.cats.filter(x=>x!==k):[...st.cats,k];if(!st.cats.length)st.cats=[k];save();renderSetup()});
 $("ages").addEventListener("click",e=>{if(e.target.dataset.a){st.age=e.target.dataset.a;save();renderSetup()}});
+$("smode").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){st.score=b.dataset.s==="1";save();renderSetup()}});
 $("drv").onclick=()=>{st.driver=!st.driver;save();renderSetup()};
 $("modes").addEventListener("click",e=>{if(e.target.dataset.m){st.mode=e.target.dataset.m;save();renderSetup()}});
 $("auto").onchange=e=>{st.auto=e.target.value;save()};
@@ -259,7 +268,7 @@ function newChallenge(){
  last={k,txt:c.txt};c.cat=CATS[k].n;return c;
 }
 function startTimer(){
- clearInterval(timer);$("barI").style.width="0";dur=+st.auto;if(!dur||ALFA())return;
+ clearInterval(timer);$("barI").style.width="0";dur=+st.auto||(st.score?0:60);if(!dur||ALFA())return;
  t0=Date.now();timer=setInterval(()=>{const f=(Date.now()-t0)/1000/dur;$("barI").style.width=Math.min(100,f*100)+"%";
   if(f>=1){clearInterval(timer);beep(520,.3);if(cur.ans){revealAns(()=>later(next,1200))}else say("Timpul a expirat.",()=>later(next,600))}},250);
 }
@@ -272,9 +281,10 @@ $("gSof").onclick=()=>{$("gMsg").hidden=false;beep(330,.2)};
 $("start").onclick=()=>{
  if(!st.players.length){$("set").open=true;$("pname").focus();return}
  $("gMsg").hidden=true;
+ ["score","scoreH"].forEach(i=>$(i).style.display=st.score?"":"none");document.querySelectorAll(".sc").forEach(b=>b.style.display=st.score?"":"none");
  scores={};hist=[];alfaI=0;all().forEach(p=>scores[p]=0);
  $("setup").style.display="none";$("play").style.display="block";renderScore();lockScreen();beep(660,.12);
- say(`Pornim! Jucători: ${st.players.join(", ")}. Când vedeți ceva, spuneți calm „Văd!”, iar pasagerul care ține telefonul apasă pe numele vostru.`+(st.driver?" Șoferul se uită doar la drum și poate răspunde la ghicitori, cu vocea.":"")+" Prima provocare. "+(cur=newChallenge(),draw(),cur.say),startTimer);
+ say((st.score?`Pornim! Jucători: ${st.players.join(", ")}. Când vedeți ceva, spuneți calm „Văd!”, iar pasagerul care ține telefonul apasă pe numele vostru.`+(st.driver?" Șoferul se uită doar la drum și poate răspunde la ghicitori, cu vocea.":""):`Pornim, fără puncte! Când vedeți ceva, spuneți calm „Văd!”. Telefonul spune singur răspunsurile și trece la următoarea provocare. Nimeni nu trebuie să-l atingă.`+(st.driver?" Șoferul se uită doar la drum și poate răspunde la ghicitori, cu vocea.":""))+" Prima provocare. "+(cur=newChallenge(),draw(),cur.say),startTimer);
  window.scrollTo(0,0);
 };
 $("next").onclick=()=>{clearInterval(timer);if(muted){muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște"}if(ALFA())alfaI++;next()};
@@ -294,8 +304,9 @@ $("score").addEventListener("click",e=>{
 });
 function leader(){const s=all().sort((a,b)=>scores[b]-scores[a]);return s.map(p=>`${p}, ${scores[p]}`).join("; ")+". "+(s.length>1&&scores[s[0]]===scores[s[1]]?"Este egalitate în frunte!":`Conduce ${s[0]}!`)}
 $("who").onclick=()=>say("Scorul: "+leader());
+const stopMsg=()=>st.score?"Pauză. "+leader():"Pauză.";
 $("undo").onclick=()=>{const h=hist.pop();if(!h){say("Nu am ce anula.");return}scores[h[0]]-=h[1];renderScore();say(`Am anulat. ${h[0]} are ${scores[h[0]]}.`)};
-$("stop").onclick=()=>{clearInterval(timer);muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște";hasTTS&&speechSynthesis.cancel();say("Pauză. "+leader());$("play").style.display="none";$("setup").style.display="block";try{wake&&wake.release()}catch(e){}};
+$("stop").onclick=()=>{clearInterval(timer);muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște";hasTTS&&speechSynthesis.cancel();say(stopMsg());$("play").style.display="none";$("setup").style.display="block";try{wake&&wake.release()}catch(e){}};
 
 // stele UE
 $("stars").innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return`<circle cx="${(20+13*Math.cos(a)).toFixed(1)}" cy="${(20+13*Math.sin(a)).toFixed(1)}" r="2"/>`}).join("");
