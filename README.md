@@ -1,4 +1,4 @@
-# Ochii la drum – joc de mașină cu voce
+# Mai avem mult? – joc de mașină cu voce
 
 Fișiere: `index.html` (tot jocul), `manifest.json` + `sw.js` + `icon.svg` (ca să fie PWA: se instalează pe telefon și merge offline).
 
@@ -13,7 +13,7 @@ Primești un .aab gata de pus în Google Play (cont de dezvoltator: 25 USD o sin
 Varianta cu mai multe funcții – Capacitor:
 ```
 npm init -y && npm i @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "Ochii la drum" ro.ochiiladrum.app --web-dir .
+npx cap init "Mai avem mult?" ro.poqita.maiavemmult --web-dir .
 npx cap add android && npx cap open android   # se deschide în Android Studio
 ```
 Cu Capacitor poți adăuga ulterior: recunoaștere vocală („punct pentru Ana”), butoanele de pe volan/căști Bluetooth ca „Următoarea”, ecran mereu aprins.
