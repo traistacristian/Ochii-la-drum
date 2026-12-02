@@ -43,7 +43,7 @@ input[type=text],select{min-height:48px;border-radius:12px;border:2px solid #3a3
 .go small{font:600 15px Barlow,sans-serif;opacity:.8}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .q{font:700 22px "Barlow Condensed",sans-serif;margin:18px 0 8px}
-.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seg small{font-size:14px;font-weight:600;opacity:.8}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}.seg.three .chip{font-size:17px;line-height:1.1}.seg small{font-size:14px;font-weight:600;opacity:.8}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.seg .chip{min-height:60px;font-size:19px}
 .sum{color:var(--mute);margin:10px 0 0;text-align:center}
 .lnk{background:none;color:var(--mute);text-decoration:underline;width:100%;margin-top:2px}
@@ -96,6 +96,13 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
     <button class="chip" data-a="11">11+<br>ani</button>
   </div>
   <p class="note" id="ageNote"></p>
+  <p class="q">Ce jucăm?</p>
+  <div class="seg three" id="jocs">
+    <button class="chip" data-j="prov">Provocări<br><small>văd și ghicesc</small></button>
+    <button class="chip" data-j="poveste">Povestea<br><small>pe rând</small></button>
+    <button class="chip" data-j="cantec">Cântecul<br><small>pe rând</small></button>
+  </div>
+  <p class="note" id="jocNote"></p>
   <p class="q">Cine ține telefonul?</p>
   <div class="seg two" id="smode">
     <button class="chip" data-s="1">Un pasager<br><small>cu puncte</small></button>
@@ -205,7 +212,8 @@ const CATS={
 const $=id=>document.getElementById(id);
 let st={players:["Jucătorul 1","Jucătorul 2"],cats:Object.keys(CATS),mode:"mix",auto:"60",rate:"1",age:"4",driver:true,score:true};
 const AGE=()=>+st.age;
-const ALFA=()=>st.mode==="alfa"&&AGE()>=6&&AGE()<8&&st.score;
+const JOC=()=>st.joc||"prov";const SCO=()=>st.score&&JOC()!=="poveste";
+const ALFA=()=>JOC()==="prov"&&st.mode==="alfa"&&AGE()>=6&&AGE()<8&&st.score;
 const OK=c=>c.age<=AGE()&&AGE()<=(c.max||99);
 const DRV="Șoferul";
 const all=()=>st.players.concat(st.driver?[DRV]:[]);
@@ -229,12 +237,15 @@ let ac=null;function beep(f=880,d=.15){try{ac=ac||new AudioContext();const o=ac.
 function renderSetup(){
  $("plist").innerHTML=st.players.map((p,i)=>`<div class="pl"><span>${esc(p)}</span><button data-del="${i}" aria-label="Șterge ${esc(p)}">✕</button></div>`).join("")||'<p class="note">Adăugați cel puțin un jucător.</p>';
  $("cats").innerHTML=Object.entries(CATS).filter(([k,c])=>OK(c)).map(([k,c])=>`<button class="chip" data-c="${k}" aria-pressed="${st.cats.includes(k)}">${c.n}</button>`).join("");
- $("modes").style.display=AGE()>=6&&AGE()<8?"":"none";
+ $("modes").style.display=AGE()>=6&&AGE()<8&&JOC()==="prov"?"":"none";
+ $("ageNote").style.display=JOC()==="prov"?"":"none";
+ document.querySelectorAll("#jocs .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.j===JOC()));
+ $("jocNote").textContent=({prov:"Telefonul dă provocări: ce vedeți pe drum, ghicitori și întrebări, potrivite vârstei.",poveste:({4:"Telefonul începe o poveste simplă, iar fiecare spune ce vede pe geam. Fără puncte.",6:"Povești cu întorsături, iar fiecare adaugă ce vede pe geam. Fără puncte.",8:"Povești de aventură și mister, cu ce vedeți pe geam. Fără puncte."}[AGE()]||"Povești cu mister, iar fiecare folosește ce vede pe geam și un cuvânt dat de telefon. Fără puncte."),cantec:(AGE()<6?"Telefonul spune un cuvânt simplu, iar copiii cântă un cântec despre el.":AGE()<8?"Telefonul spune un cuvânt, iar primul care cântă un cântec cu el primește un punct.":"Cuvinte mai grele și teme, de exemplu un cântec cu o culoare sau cu un oraș.")+" Cântați încet."})[JOC()];
  document.querySelectorAll("#ages .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===st.age));
  $("ageNote").textContent=({4:"Culori, animale și lucruri de pe drum, plus ghicitori ușoare.",6:"Culori, numere de mașină, județe, țări, ghicitori și primele întrebări de cultură generală.",8:"Fără culori și fără căutat pe geam: doar ghicitori și întrebări de cultură generală.",11:"Ghicitori grele și cultură generală pentru cei mari: istorie, știință, geografie, literatură."})[AGE()]||"";
  $("drv").setAttribute("aria-pressed",!!st.driver);
  document.querySelectorAll("#smode .chip").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.s==="1")===!!st.score));
- $("startSub").textContent=st.score?"telefonul e la un pasager":"telefonul stă deoparte, nimeni nu-l atinge";
+ $("startSub").textContent=(JOC()==="poveste"?"povestea pe rând · ":JOC()==="cantec"?"cântecul pe rând · ":"")+(st.score?"telefonul e la un pasager":"telefonul stă deoparte, nimeni nu-l atinge");
  $("sum").textContent=(st.players.length?"Jucători: "+st.players.join(", "):"Adăugați jucătorii în setări")+(st.driver?" · șoferul răspunde la ghicitori":"");
  document.querySelectorAll("#modes .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));
  $("auto").value=st.auto;$("rate").value=st.rate;
@@ -243,6 +254,7 @@ $("addF").addEventListener("submit",e=>{e.preventDefault();const v=$("pname").va
 $("plist").addEventListener("click",e=>{const i=e.target.dataset.del;if(i!==undefined){st.players.splice(+i,1);save();renderSetup()}});
 $("cats").addEventListener("click",e=>{const k=e.target.dataset.c;if(!k)return;st.cats=st.cats.includes(k)?st.cats.filter(x=>x!==k):[...st.cats,k];if(!st.cats.length)st.cats=[k];save();renderSetup()});
 $("ages").addEventListener("click",e=>{if(e.target.dataset.a){st.age=e.target.dataset.a;save();renderSetup()}});
+$("jocs").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(b){st.joc=b.dataset.j;save();renderSetup()}});
 $("smode").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){st.score=b.dataset.s==="1";save();renderSetup()}});
 $("drv").onclick=()=>{st.driver=!st.driver;save();renderSetup()};
 $("modes").addEventListener("click",e=>{if(e.target.dataset.m){st.mode=e.target.dataset.m;save();renderSetup()}});
@@ -253,15 +265,61 @@ $("test").onclick=()=>say("Bună! Eu vă citesc provocările. Voi căutați pe g
 // ---------- joc ----------
 function draw(){
  const s=cur.show,pt=$("plateT");
- $("catN").textContent=cur.cat;$("ptsN").textContent=cur.pts+(cur.pts===1?" punct":" puncte");
+ $("catN").textContent=cur.cat;$("ptsN").textContent=cur.pts?cur.pts+(cur.pts===1?" punct":" puncte"):"";
  pt.className="pt"+((s.t&&s.t.length>4)?" small":"");
  pt.innerHTML=s.sw?`<span class="sw" style="background:${s.sw}"></span>`:esc(s.t);
- $("txt").textContent=cur.txt;$("ans").style.display="none";$("ans").textContent=cur.ans?"Răspuns: "+cur.ans:"";
- renderScore();$("showA").disabled=!cur.ans;$("showA").style.opacity=cur.ans?1:.4;
+ $("txt").textContent=cur.txt;$("txt").style.whiteSpace="pre-line";$("ans").style.display="none";$("ans").textContent=cur.ans?"Răspuns: "+cur.ans:"";
+ renderScore();$("showA").style.display=cur.quiet?"none":"";$("rep").style.gridColumn=cur.quiet?"1/-1":"";$("showA").disabled=!cur.ans;$("showA").style.opacity=cur.ans?1:.4;
 }
 function renderScore(){const dOk=cur&&cur.ans;$("score").innerHTML=st.players.map((p,i)=>`<button data-p="${i}"><span>${esc(p)}</span><b>${scores[p]||0}</b></button>`).join("")+(st.driver?`<button data-p="drv" class="drv" ${dOk?"":"disabled"}><span>Șoferul</span><b>${scores[DRV]||0}</b><small>${dOk?"a răspuns cu vocea":"doar la ghicitori"}</small></button>`:"")}
 function makeAlfa(){const l=LIT[alfaI%LIT.length];return{cat:"Alfabetul de pe drum",show:{t:l},txt:`Găsiți litera ${l} pe un număr de mașină sau pe un indicator. Apoi apăsați pe numele celui care a văzut-o.`,say:`Alfabetul. Căutați litera ${SP[l]}.`,pts:1}}
+// ---------- Povestea pe rând ----------
+const POV={
+ 4:{o:["A fost odată un iepuraș care voia să ajungă la mare.","A fost odată o mașinuță roșie care nu voia să doarmă.","A fost odată un urs care a găsit o hartă în pădure.","A fost odată o pisică ce pleca pentru prima dată în vacanță.","A fost odată un melc grăbit care voia să întreacă toate mașinile."],
+    t:["Și deodată, a început să plouă cu bomboane.","Și atunci, un cățel a început să vorbească.","Dar pe drum au întâlnit un balaur foarte prietenos.","Și deodată, toate mașinile s-au făcut verzi."],
+    w:"continuă povestea cu ceva ce vezi acum pe geam."},
+ 6:{o:["Într-o dimineață, un dragon mic a găsit o bicicletă pe marginea drumului.","Un robot a pornit să caute cea mai bună înghețată din țară.","O vrăjitoare bună și-a pierdut mătura chiar lângă autostradă.","Un pescăruș s-a hotărât să zboare spre munte, nu spre mare.","Un pirat fără corabie a plecat la drum cu o mașină de pompieri."],
+    t:["Dar atunci, harta s-a rupt în două.","Și deodată, cineva a strigat de pe un pod.","Numai că toate semafoarele au început să cânte.","Și în acel moment, a apărut un curcubeu dublu."],
+    w:"continuă povestea cu ceva ce vezi acum pe geam."},
+ 8:{o:["Un detectiv a primit o scrisoare fără semnătură: caută ce se vede pe geam.","O echipă de exploratori a descoperit un oraș care apărea doar noaptea.","Un inventator a construit o mașină care vorbea doar în ghicitori.","Un copil a găsit în portbagaj o busolă care nu arăta niciodată spre nord.","Un cavaler din anul o mie s-a trezit, dintr-odată, pe autostradă."],
+    t:["Dar indiciul cel mai important lipsea.","Și atunci, radioul a pornit singur.","Numai că drumul de pe hartă nu mai exista.","Deodată, toți oamenii din oraș au adormit."],
+    w:"adaugă o propoziție în care apare ceva ce vezi acum pe geam."},
+ 11:{o:["În anul 2100 mașinile zburau, dar un singur drum vechi a rămas pe pământ. Cineva trebuia să afle de ce.","Un jurnalist a primit un pont: în satul de pe deal, ceasurile merg înapoi.","Un cartograf a observat că pe harta lui apăruse un râu care ieri nu exista.","O expediție a găsit în munți o ușă de piatră pe care scria numele unui jucător din mașină.","Un om de știință a descoperit că fiecare indicator rutier ascunde un mesaj."],
+    t:["Dar cineva mințea, și nimeni nu știa cine.","Apoi a venit o veste care a schimbat totul.","Numai că semnalul s-a pierdut exact atunci.","Și în acel moment, totul s-a dovedit a fi un plan."],
+    w:"adaugă o propoziție cu ceva ce vezi acum pe geam și folosește cuvântul",
+    k:["misterios","neașteptat","curaj","secret","ecou","umbră","promisiune","strălucitor","ezitare","libertate"]}
+};
+let sv={n:0,p:0,o:""};
+function makeStory(){
+ const d=POV[AGE()]||POV[4],pl=st.players.length?st.players:["Jucătorul 1"],name=pl[sv.p%pl.length];sv.p++;
+ let pre="",txt;
+ if(sv.n===0){sv.o=r(d.o.filter(x=>x!==sv.o))||d.o[0];pre="Povestea începe așa: "+sv.o+" "}
+ else if(sv.n%4===0&&sv.n<10){const t=r(d.t);pre="Surpriză în poveste: "+t+" "}
+ const end=sv.n>=9;let kw="";if(d.k){do{kw=r(d.k)}while(kw===sv.k);sv.k=kw}
+ const task=end?"tu închei povestea. Cum se termină?":(d.k?d.w+" „"+kw+"”.":d.w);
+ txt=(sv.n===0?sv.o+"\n\n":"")+name+", "+task;
+ const c={cat:"Povestea pe rând",show:{t:"…"},txt,say:pre+name+", "+task,pts:0,quiet:1};
+ sv.n=end?0:sv.n+1;if(end)c.after="Ce poveste frumoasă! Acum începem alta.";
+ return c;
+}
+// ---------- Cântecul pe rând ----------
+const CANT={
+ 4:["soare","ploaie","mama","pisică","cățel","iepuraș","ursul","floare","lună","stea","brad","zăpadă","albină","rață","melc","trenul","mare","vară","fluture","pădure"],
+ 6:["drum","prieten","munte","vacanță","școală","dans","noapte","vânt","cer","țară","primăvară","toamnă","copil","casă","pasăre","inimă","joc","râu"],
+ 8:["dor","vis","acasă","timp","foc","lume","ochi","stele","zi","dimineață","vânt","mare","drum","cer","ploaie","noroc","prieten","lumină"],
+ 11:["libertate","tinerețe","ploaie","oraș","noapte","dragoste","suflet","amintire","depărtare","speranță","toamnă","cer","stele","ocean","viață","zâmbet"]};
+const TEME=["o culoare","un animal","o zi a săptămânii","un număr","un nume de oraș","o parte a corpului"];
+let lastW="";
+function makeSong(){
+ const a=AGE(),pool=[...(CANT[a]||CANT[4]),...(a>=8?CANT[6]:[])];
+ if(a>=8&&Math.random()<.25){const t=r(TEME);return{cat:"Cântecul pe rând",show:{t:"♪"},txt:`Primul care cântă un cântec în care apare ${t} primește un punct. Cântați încet, cu voce potolită.`,say:`Cântec cu ${t}. Primul care cântă un cântec în care apare ${t} primește un punct.`,pts:1,quiet:1,song:1}}
+ let w;do{w=r(pool)}while(w===lastW&&pool.length>1);lastW=w;
+ if(a<6)return{cat:"Cântecul pe rând",show:{t:"♪"},txt:`Cine știe un cântec despre „${w}”? Primul care îl cântă primește un punct. Cântați încet, cu voce potolită.`,say:`Cuvântul este: ${w}. Cine știe un cântec despre ${w}?`,pts:1,quiet:1,song:1};
+ return{cat:"Cântecul pe rând",show:{t:"♪"},txt:`Primul care cântă un cântec în care apare cuvântul „${w}” primește un punct. Cântați încet, cu voce potolită.`,say:`Cuvântul este: ${w}. Primul care cântă un cântec cu ${w} primește un punct.`,pts:1,quiet:1,song:1};
+}
 function newChallenge(){
+ if(JOC()==="poveste")return makeStory();
+ if(JOC()==="cantec")return makeSong();
  if(ALFA())return makeAlfa();
  let k,c,tries=0,pool=st.cats.filter(x=>CATS[x]&&OK(CATS[x]));if(!pool.length)pool=Object.keys(CATS).filter(x=>OK(CATS[x]));
  do{k=r(pool);c=CATS[k].f();tries++}while(tries<6&&(k===last.k||c.txt===last.txt));
@@ -270,7 +328,7 @@ function newChallenge(){
 function startTimer(){
  clearInterval(timer);$("barI").style.width="0";dur=+st.auto||(st.score?0:60);if(!dur||ALFA())return;
  t0=Date.now();timer=setInterval(()=>{const f=(Date.now()-t0)/1000/dur;$("barI").style.width=Math.min(100,f*100)+"%";
-  if(f>=1){clearInterval(timer);beep(520,.3);if(cur.ans){revealAns(()=>later(next,1200))}else say("Timpul a expirat.",()=>later(next,600))}},250);
+  if(f>=1){clearInterval(timer);beep(520,.3);if(cur.ans){revealAns(()=>later(next,1200))}else if(cur.quiet){if(cur.after)say(cur.after,()=>later(next,600));else later(next,400)}else say("Timpul a expirat.",()=>later(next,600))}},250);
 }
 function present(){draw();say(cur.say,startTimer)}
 function next(){cur=newChallenge();present()}
@@ -281,13 +339,16 @@ $("gSof").onclick=()=>{$("gMsg").hidden=false;beep(330,.2)};
 $("start").onclick=()=>{
  if(!st.players.length){$("set").open=true;$("pname").focus();return}
  $("gMsg").hidden=true;
- ["score","scoreH"].forEach(i=>$(i).style.display=st.score?"":"none");document.querySelectorAll(".sc").forEach(b=>b.style.display=st.score?"":"none");
- scores={};hist=[];alfaI=0;all().forEach(p=>scores[p]=0);
+ ["score","scoreH"].forEach(i=>$(i).style.display=SCO()?"":"none");document.querySelectorAll(".sc").forEach(b=>b.style.display=SCO()?"":"none");
+ scores={};hist=[];alfaI=0;sv={n:0,p:0,o:sv.o};all().forEach(p=>scores[p]=0);
  $("setup").style.display="none";$("play").style.display="block";renderScore();lockScreen();beep(660,.12);
+ const SOF=" Șoferul se uită doar la drum.";
+ if(JOC()==="poveste"){say("Pornim Povestea pe rând! Eu încep povestea, iar fiecare jucător adaugă pe rând o propoziție cu ceva ce vede pe geam. Vorbiți calm, pe rând."+(st.score?" Pasagerul cu telefonul apasă Următorul când e rândul altcuiva.":" Telefonul dă singur rândul următorului.")+(st.driver?SOF+" Doar ascultă povestea.":"")+" "+(cur=newChallenge(),draw(),cur.say),startTimer);window.scrollTo(0,0);return}
+ if(JOC()==="cantec"){say("Pornim Cântecul pe rând! Eu spun un cuvânt, iar voi căutați un cântec în care apare. Cântați încet, cu voce potolită, ca șoferul să audă drumul și navigația."+(st.score?" Primul care cântă primește un punct, iar pasagerul cu telefonul apasă pe numele lui.":" Fără puncte: cântați împreună, iar eu trec singur la următorul cuvânt.")+(st.driver?SOF:"")+" Primul cuvânt. "+(cur=newChallenge(),draw(),cur.say),startTimer);window.scrollTo(0,0);return}
  say((st.score?`Pornim! Jucători: ${st.players.join(", ")}. Când vedeți ceva, spuneți calm „Văd!”, iar pasagerul care ține telefonul apasă pe numele vostru.`+(st.driver?" Șoferul se uită doar la drum și poate răspunde la ghicitori, cu vocea.":""):`Pornim, fără puncte! Când vedeți ceva, spuneți calm „Văd!”. Telefonul spune singur răspunsurile și trece la următoarea provocare. Nimeni nu trebuie să-l atingă.`+(st.driver?" Șoferul se uită doar la drum și poate răspunde la ghicitori, cu vocea.":""))+" Prima provocare. "+(cur=newChallenge(),draw(),cur.say),startTimer);
  window.scrollTo(0,0);
 };
-$("next").onclick=()=>{clearInterval(timer);if(muted){muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște"}if(ALFA())alfaI++;next()};
+$("next").onclick=()=>{clearInterval(timer);if(cur&&cur.after&&!muted){const a=cur.after;cur.after=0;say(a,()=>later(next,300));return}if(muted){muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște"}if(ALFA())alfaI++;next()};
 
 function setMute(m){muted=m;$("mute").setAttribute("aria-pressed",m);$("mute").textContent=m?"Continuă":"Liniște";if(m){clearInterval(timer);sayId++;hasTTS&&speechSynthesis.cancel()}else if(cur)present()}
 $("mute").onclick=()=>setMute(!muted);
@@ -304,7 +365,7 @@ $("score").addEventListener("click",e=>{
 });
 function leader(){const s=all().sort((a,b)=>scores[b]-scores[a]);return s.map(p=>`${p}, ${scores[p]}`).join("; ")+". "+(s.length>1&&scores[s[0]]===scores[s[1]]?"Este egalitate în frunte!":`Conduce ${s[0]}!`)}
 $("who").onclick=()=>say("Scorul: "+leader());
-const stopMsg=()=>st.score?"Pauză. "+leader():"Pauză.";
+const stopMsg=()=>SCO()?"Pauză. "+leader():"Pauză.";
 $("undo").onclick=()=>{const h=hist.pop();if(!h){say("Nu am ce anula.");return}scores[h[0]]-=h[1];renderScore();say(`Am anulat. ${h[0]} are ${scores[h[0]]}.`)};
 $("stop").onclick=()=>{clearInterval(timer);muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște";hasTTS&&speechSynthesis.cancel();say(stopMsg());$("play").style.display="none";$("setup").style.display="block";try{wake&&wake.release()}catch(e){}};
 
