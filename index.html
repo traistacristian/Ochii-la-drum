@@ -54,6 +54,8 @@ summary{min-height:60px;display:flex;align-items:center;font:700 22px "Barlow Co
 summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:30px;color:var(--y)}details[open] summary::after{content:"–"}
 .note{color:var(--mute);font-size:14px}
 /* joc */
+.pnav{display:flex;gap:8px;margin:0 0 12px}.pnav button,.pnav a{flex:1;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--road);border:2px solid #3a3f48;border-radius:14px;color:var(--ink);font-weight:700;text-decoration:none;font-size:18px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-4px 0 8px}.top a{color:var(--mute);min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #play{display:none}
 .cat{font:700 22px "Barlow Condensed",sans-serif;color:var(--y);display:flex;justify-content:space-between;gap:8px}
 .plate{display:flex;background:var(--plate);color:#111;border-radius:14px;border:4px solid #111;box-shadow:0 10px 0 #0005,inset 0 -6px 0 #0001;min-height:clamp(140px,30vw,200px);margin:10px 0 14px;overflow:hidden}
@@ -85,6 +87,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 <div class="wrap">
 
 <section id="setup">
+  <nav class="top"><a href="https://www.poqita.com/">← Înapoi la Poqita</a><a href="https://www.poqita.com/mai-avem-mult.html">Despre joc și siguranță</a></nav>
   <h1>Mai avem mult?</h1>
   <p class="lead">Telefonul citește provocările cu voce tare. Copiii se uită pe geam, nu pe ecran.</p>
   <div class="lane"></div>
@@ -146,6 +149,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-l
 </section>
 
 <section id="play" aria-live="polite">
+  <nav class="pnav"><button id="back">← Înapoi</button><a id="home" href="https://www.poqita.com/">⌂ Acasă</a></nav>
   <div class="cat"><span id="catN">Categorie</span><span id="ptsN"></span></div>
   <div class="plate"><div class="eu"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#f5c400" id="stars"></g></svg>RO</div><div class="pt" id="plateT">–</div></div>
   <p class="txt" id="txt"></p>
@@ -351,6 +355,8 @@ $("start").onclick=()=>{
 $("next").onclick=()=>{clearInterval(timer);if(cur&&cur.after&&!muted){const a=cur.after;cur.after=0;say(a,()=>later(next,300));return}if(muted){muted=false;$("mute").setAttribute("aria-pressed",false);$("mute").textContent="Liniște"}if(ALFA())alfaI++;next()};
 
 function setMute(m){muted=m;$("mute").setAttribute("aria-pressed",m);$("mute").textContent=m?"Continuă":"Liniște";if(m){clearInterval(timer);sayId++;hasTTS&&speechSynthesis.cancel()}else if(cur)present()}
+$("back").onclick=()=>$("stop").onclick();
+$("home").onclick=()=>{clearInterval(timer);sayId++;hasTTS&&speechSynthesis.cancel();try{wake&&wake.release()}catch(e){}};
 $("mute").onclick=()=>setMute(!muted);
 $("rep").onclick=()=>{if(cur)say(cur.say)};
 $("showA").onclick=()=>revealAns();
